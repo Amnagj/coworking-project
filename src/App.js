@@ -13,13 +13,13 @@ import AvailableRoomsPage from './components/AvailableRoomsPage';
 import AdminPanel from './components/AdminPanel';
 import dashboard from './components/dashboard.js';
 
-
 import Modal from 'react-modal';
 
 Modal.setAppElement('#root');
 
 function App() {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false); // Track if the user is logged in
 
   const openLoginModal = () => {
     setIsLoginOpen(true);
@@ -29,10 +29,24 @@ function App() {
     setIsLoginOpen(false);
   };
 
+  // Function to handle logout
+  const handleLogout = () => {
+    // Clear the JWT token from cookies (or local storage, depending on where it's stored)
+    document.cookie = "access_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"; // Expire the cookie
+
+    // Set the user as logged out
+    setIsLoggedIn(false);
+  };
+
   return (
     <Router>
       <div className="App">
-        <Header openLoginModal={openLoginModal} />
+        <Header
+          openLoginModal={openLoginModal}
+          isLoggedIn={isLoggedIn}
+          setIsLoggedIn={setIsLoggedIn}
+          handleLogout={handleLogout} // Pass logout handler to Header
+        />
         <Routes>
           <Route path="/home" element={<HomePage />} />
           <Route path="/services" element={<Services />} />
@@ -41,19 +55,24 @@ function App() {
           <Route path="/available-rooms" element={<AvailableRoomsPage />} />
           <Route path="/AdminPanel" element={<AdminPanel />} />
           <Route path="/dashboard" element={<dashboard />} />
+          <Route path="/loginpage" element={<LoginPage />} />
 
         </Routes>
         <Footer />
         <Modal
-          isOpen={isLoginOpen}
-          onRequestClose={closeLoginModal}
-          contentLabel="Login"
-          className="modal-content"
-          overlayClassName="modal-overlay"
-        >
-          <button onClick={closeLoginModal} className="close-modal">X</button>
-          <LoginPage />
-        </Modal>
+        isOpen={isLoginOpen}
+        onRequestClose={closeLoginModal}
+        contentLabel="Login"
+        className="modal-content"
+        overlayClassName="modal-overlay"
+      >
+        <button onClick={closeLoginModal} className="close-modal">X</button>
+        <LoginPage 
+          setIsLoggedIn={setIsLoggedIn}  // Pass setIsLoggedIn here
+          closeLoginModal={closeLoginModal} // Pass closeLoginModal here
+        />
+      </Modal>
+
       </div>
     </Router>
   );

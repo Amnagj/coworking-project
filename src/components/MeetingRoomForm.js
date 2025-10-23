@@ -80,7 +80,7 @@ function MeetingRoomForm() {
 
       <input
         type="text"
-        placeholder="Enter a city, area or location name"
+        placeholder="Enter your name"
         className="location-input"
       />
 
